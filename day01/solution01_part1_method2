@@ -1,0 +1,49 @@
+#include <fstream>
+#include <vector>
+#include <map>
+#include <algorithm>
+#include <cstddef>
+#include <iostream>
+
+//using namespace std; // apparently a bad practice
+
+int main() {
+	std::ifstream input("input.txt");
+	std::vector<int> numbers;
+    const int k = 3; // top k most frequent numbers (no magic literals!)
+	int number;
+
+	while (input >> number) {
+		numbers.push_back(number);
+	}
+
+    std::map<int, int> frequencyMap;
+
+    for (int num : numbers) { // another way was to use const auto& num : numbers to infer the type
+        frequencyMap[num]++;
+    }
+
+    std::vector<std::pair<int, int>> freqVec(frequencyMap.begin(), frequencyMap.end());
+    const auto topCount = std::min<std::size_t>(k, freqVec.size());
+    const auto topEnd = freqVec.begin() + topCount;
+    const auto moreFrequent = [](const auto& a, const auto& b) {
+        return a.second != b.second ? a.second > b.second : a.first < b.first;
+    };
+
+    if (topEnd != freqVec.end()) {
+        std::nth_element(freqVec.begin(), topEnd, freqVec.end(), moreFrequent);
+    }
+
+    int ans = 1;
+
+    std::cout << "Top " << k << " most frequent numbers:\n";
+
+    for (std::size_t i = 0; i < topCount; ++i) {
+        std::cout << freqVec[i].first << " (frequency: " << freqVec[i].second << ")\n";
+        ans *= freqVec[i].first; // multiply the top k numbers
+    }
+
+    std::cout << "The product of the top " << k << " most frequent numbers is: " << ans << "\n";
+
+    return 0;
+}
